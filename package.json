@@ -1,0 +1,7 @@
+{
+  "name": "cribbage-hand-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A dependency-free cribbage discard expected-value calculator."
+}

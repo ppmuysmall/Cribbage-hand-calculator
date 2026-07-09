@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cribbage Hand Calculator</title>
+    <link rel="icon" type="image/png" href="./src/assets/favicon.png" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="title-block">
+          <h1>Cribbage Hand Calculator</h1>
+        </div>
+        <div class="header-mark" aria-hidden="true">
+          <span class="mark-card">5♠</span>
+          <span class="mark-card">J♥</span>
+          <span class="mark-card">A♦</span>
+          <span class="mark-card">K♣</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="panel input-panel">
+          <div class="panel-head">
+            <h2>Hand Setup</h2>
+            <span class="count-pill">6 cards</span>
+          </div>
+
+          <div class="manual-entry">
+            <label for="manualCards">Cards dealt</label>
+            <input id="manualCards" type="text" autocomplete="off" placeholder="AS 10H JD 7C 5♦ K♣" />
+          </div>
+
+          <div class="selected-wrap">
+            <div class="field-label">Selected</div>
+            <div class="selected-cards" id="selectedCards"></div>
+          </div>
+
+          <div class="crib-mode">
+            <div class="field-label">Crib</div>
+            <div class="segmented">
+              <input id="myCrib" type="radio" name="cribOwner" value="my" checked />
+              <label for="myCrib">My crib</label>
+              <input id="opponentCrib" type="radio" name="cribOwner" value="opponent" />
+              <label for="opponentCrib">Opponent's crib</label>
+            </div>
+          </div>
+
+          <div class="manual-entry crib-ev-model">
+            <label for="cribEVModel">Crib EV Model</label>
+            <select id="cribEVModel" aria-describedby="cribEVModelNote">
+              <option value="realistic" selected>Realistic</option>
+              <option value="random">Random</option>
+            </select>
+            <p class="model-note" id="cribEVModelNote">
+              Random treats all opponent discards equally. Realistic estimates opponent discards based on common cribbage strategy.
+            </p>
+          </div>
+
+          <div class="field-label">Deck</div>
+          <div class="deck-grid" id="deckGrid"></div>
+
+          <div class="actions">
+            <button class="primary-button" id="calculateButton" type="button">Calculate Best Discard</button>
+            <button class="secondary-button" id="clearButton" type="button">Clear</button>
+          </div>
+          <p class="validation" id="validation" aria-live="polite"></p>
+        </div>
+
+        <div class="panel result-panel" id="resultPanel" hidden>
+          <div class="panel-head">
+            <h2>Ranked Discards</h2>
+            <span class="time-pill" id="elapsedTime"></span>
+          </div>
+
+          <div class="best-grid">
+            <div class="metric metric--highlight">
+              <span>Best discard</span>
+              <strong id="bestDiscard"></strong>
+            </div>
+            <div class="metric">
+              <span>Hand EV</span>
+              <strong id="handEV"></strong>
+            </div>
+            <div class="metric">
+              <span>Crib EV</span>
+              <strong id="cribEV"></strong>
+            </div>
+            <div class="metric">
+              <span>Total EV</span>
+              <strong id="totalEV"></strong>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <span id="discardTableStatus">Showing top 3 of 15 discard options</span>
+            <button class="text-button" id="toggleDiscardsButton" type="button">Show all discards</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <colgroup>
+                <col class="col-rank" />
+                <col class="col-discard" />
+                <col class="col-hand" />
+                <col class="col-ev" />
+                <col class="col-cut" />
+                <col class="col-ev" />
+                <col class="col-cut" />
+                <col class="col-ev" />
+                <col class="col-cut" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Discard cards</th>
+                  <th>Kept hand</th>
+                  <th class="number-cell">Total EV</th>
+                  <th>Best Total Cut</th>
+                  <th class="number-cell">Hand EV</th>
+                  <th>Best Hand Cut</th>
+                  <th class="number-cell">Crib EV</th>
+                  <th>Best Crib Cut</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+
+          <section class="actual-section" id="actualSection">
+            <div class="panel-head actual-head">
+              <h2>Score Actual Result</h2>
+              <span class="time-pill" id="actualSelectedRank"></span>
+            </div>
+
+            <div class="manual-entry discard-select-wrap">
+              <label for="actualDiscardOption">Discard option to score</label>
+              <select id="actualDiscardOption"></select>
+            </div>
+
+            <div class="actual-summary">
+              <div>
+                <span>Kept hand</span>
+                <strong id="actualKeptHand"></strong>
+              </div>
+              <div>
+                <span>Discarded cards</span>
+                <strong id="actualDiscardedCards"></strong>
+              </div>
+              <div>
+                <span>Crib mode</span>
+                <strong id="actualCribMode"></strong>
+              </div>
+            </div>
+
+            <div class="actual-form">
+              <div class="manual-entry actual-input">
+                <label for="actualCutCard">Actual cut card</label>
+                <input id="actualCutCard" type="text" autocomplete="off" placeholder="5H" />
+              </div>
+
+              <div class="manual-entry actual-input" id="opponentCribWrap">
+                <label for="actualOpponentCribCards" id="opponentCribLabel">Opponent crib cards</label>
+                <input id="actualOpponentCribCards" type="text" autocomplete="off" placeholder="7C 9D" />
+              </div>
+
+              <button class="primary-button" id="scoreActualButton" type="button">Score Actual Result</button>
+            </div>
+
+            <p class="validation" id="actualValidation" aria-live="polite"></p>
+
+            <div class="actual-score" id="actualScoreOutput" hidden>
+              <div class="actual-score-cards">
+                <div>
+                  <span>Cut card</span>
+                  <strong id="actualResultCutCard"></strong>
+                </div>
+                <div id="actualResultOpponentWrap">
+                  <span>Opponent crib cards</span>
+                  <strong id="actualResultOpponentCards"></strong>
+                </div>
+              </div>
+
+              <div class="actual-score-grid">
+                <div class="metric">
+                  <span>Hand score</span>
+                  <strong id="actualHandScore"></strong>
+                  <dl class="score-breakdown" id="actualHandBreakdown"></dl>
+                </div>
+                <div class="metric" id="actualCribScoreMetric">
+                  <span>Crib score</span>
+                  <strong id="actualCribScore"></strong>
+                  <dl class="score-breakdown" id="actualCribBreakdown"></dl>
+                </div>
+                <div class="metric metric--highlight">
+                  <span id="actualTotalScoreLabel">Total points</span>
+                  <strong id="actualTotalScore"></strong>
+                </div>
+              </div>
+              <p class="actual-score-note" id="actualScoreNote"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js?v=crib-ev-model"></script>
+  </body>
+</html>

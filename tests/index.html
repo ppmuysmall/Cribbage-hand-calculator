@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cribbage Scoring Tests</title>
+    <style>
+      :root {
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #17211d;
+        background: #f5f7f4;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px;
+      }
+
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        border: 1px solid #d9e1dc;
+        border-radius: 8px;
+        background: #ffffff;
+        padding: 24px;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+      }
+
+      .summary {
+        margin-bottom: 18px;
+        font-weight: 800;
+      }
+
+      .passed {
+        color: #0b5952;
+      }
+
+      .failed {
+        color: #b42335;
+      }
+
+      ul {
+        padding-left: 20px;
+      }
+
+      li {
+        margin: 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Cribbage Scoring Tests</h1>
+      <div class="summary" id="summary"></div>
+      <ul id="results"></ul>
+    </main>
+
+    <script type="module">
+      import { runScoringTests } from "./cribbage.test.js";
+
+      const summary = runScoringTests();
+      const summaryNode = document.querySelector("#summary");
+      const resultsNode = document.querySelector("#results");
+
+      summaryNode.className = `summary ${summary.failed === 0 ? "passed" : "failed"}`;
+      summaryNode.textContent = `${summary.passed} passed, ${summary.failed} failed`;
+
+      resultsNode.innerHTML = summary.results
+        .map((result) => {
+          const className = result.passed ? "passed" : "failed";
+          const message = result.passed ? "" : `: ${result.error}`;
+          return `<li class="${className}">${result.passed ? "PASS" : "FAIL"} ${result.name}${message}</li>`;
+        })
+        .join("");
+    </script>
+  </body>
+</html>
